@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rail Fence Cipher</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #9333ea;
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #9333ea;
+      cursor: pointer;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center p-6">
+    <div class="w-full max-w-2xl bg-white/10 backdrop-blur-lg rounded-2xl shadow-2xl border border-white/20 p-8">
+      <div class="text-center mb-8">
+        <h1 class="text-4xl font-bold text-white mb-2">Rail Fence Cipher</h1>
+        <p class="text-purple-200">Encrypt and decrypt messages using the classic rail fence technique</p>
+      </div>
+
+      <div class="space-y-6">
+        <div class="flex gap-4 justify-center">
+          <button id="encryptBtn" class="flex items-center gap-2 px-6 py-3 rounded-lg font-semibold transition-all bg-purple-600 text-white shadow-lg">
+            🔒 Encrypt
+          </button>
+          <button id="decryptBtn" class="flex items-center gap-2 px-6 py-3 rounded-lg font-semibold transition-all bg-white/20 text-white hover:bg-white/30">
+            🔓 Decrypt
+          </button>
+        </div>
+
+        <div>
+          <label class="block text-white font-semibold mb-2">
+            Number of Rails: <span id="railsValue">3</span>
+          </label>
+          <input type="range" id="railsSlider" min="2" max="10" value="3" class="w-full h-2 bg-white/30 rounded-lg appearance-none cursor-pointer">
+          <div class="flex justify-between text-purple-200 text-sm mt-1">
+            <span>2</span>
+            <span>10</span>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-white font-semibold mb-2" id="inputLabel">Plain Text</label>
+          <textarea id="inputText" placeholder="Enter text to encrypt..." class="w-full h-32 px-4 py-3 bg-white/20 border border-white/30 rounded-lg text-white placeholder-purple-200 focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none"></textarea>
+        </div>
+
+        <button id="processBtn" class="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold py-4 rounded-lg hover:from-purple-700 hover:to-pink-700 transition-all shadow-lg hover:shadow-xl">
+          Encrypt Message
+        </button>
+
+        <div id="resultContainer" class="hidden">
+          <label class="block text-white font-semibold mb-2" id="outputLabel">Encrypted Text</label>
+          <div class="bg-white/20 border border-white/30 rounded-lg p-4 min-h-32">
+            <p id="resultText" class="text-white font-mono break-all"></p>
+          </div>
+          <button id="copyBtn" class="mt-2 text-purple-200 hover:text-white text-sm underline">
+            Copy to clipboard
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var mode = 'encrypt';
+    var rails = 3;
+
+    var encryptBtn = document.getElementById('encryptBtn');
+    var decryptBtn = document.getElementById('decryptBtn');
+    var railsSlider = document.getElementById('railsSlider');
+    var railsValue = document.getElementById('railsValue');
+    var inputText = document.getElementById('inputText');
+    var processBtn = document.getElementById('processBtn');
+    var resultContainer = document.getElementById('resultContainer');
+    var resultText = document.getElementById('resultText');
+    var copyBtn = document.getElementById('copyBtn');
+    var inputLabel = document.getElementById('inputLabel');
+    var outputLabel = document.getElementById('outputLabel');
+
+    function encryptRailFence(text, numRails) {
+      if (numRails <= 1 || text.length === 0) return text;
+      if (numRails >= text.length) return text;
+      
+      var rails = [];
+      for (var i = 0; i < numRails; i++) {
+        rails.push([]);
+      }
+      
+      var rail = 0;
+      var direction = 1;
+      
+      for (var j = 0; j < text.length; j++) {
+        rails[rail].push(text.charAt(j));
+        
+        rail += direction;
+        
+        if (rail === 0 || rail === numRails - 1) {
+          direction = -direction;
+        }
+      }
+      
+      var result = '';
+      for (var k = 0; k < rails.length; k++) {
+        result += rails[k].join('');
+      }
+      
+      return result;
+    }
+
+    function decryptRailFence(ciphertext, numRails) {
+      if (numRails <= 1 || ciphertext.length === 0) return ciphertext;
+      if (numRails >= ciphertext.length) return ciphertext;
+      
+      var grid = [];
+      for (var i = 0; i < numRails; i++) {
+        var row = [];
+        for (var j = 0; j < ciphertext.length; j++) {
+          row.push(null);
+        }
+        grid.push(row);
+      }
+      
+      var rail = 0;
+      var direction = 1;
+      
+      for (var pos = 0; pos < ciphertext.length; pos++) {
+        grid[rail][pos] = '*';
+        
+        rail += direction;
+        
+        if (rail === 0 || rail === numRails - 1) {
+          direction = -direction;
+        }
+      }
+      
+      var index = 0;
+      for (var r = 0; r < numRails; r++) {
+        for (var c = 0; c < ciphertext.length; c++) {
+          if (grid[r][c] === '*') {
+            grid[r][c] = ciphertext.charAt(index);
+            index++;
+          }
+        }
+      }
+      
+      var result = '';
+      rail = 0;
+      direction = 1;
+      
+      for (var p = 0; p < ciphertext.length; p++) {
+        result += grid[rail][p];
+        
+        rail += direction;
+        
+        if (rail === 0 || rail === numRails - 1) {
+          direction = -direction;
+        }
+      }
+      
+      return result;
+    }
+
+    encryptBtn.addEventListener('click', function() {
+      mode = 'encrypt';
+      encryptBtn.className = 'flex items-center gap-2 px-6 py-3 rounded-lg font-semibold transition-all bg-purple-600 text-white shadow-lg';
+      decryptBtn.className = 'flex items-center gap-2 px-6 py-3 rounded-lg font-semibold transition-all bg-white/20 text-white hover:bg-white/30';
+      inputLabel.textContent = 'Plain Text';
+      outputLabel.textContent = 'Encrypted Text';
+      processBtn.textContent = 'Encrypt Message';
+      inputText.placeholder = 'Enter text to encrypt...';
+    });
+
+    decryptBtn.addEventListener('click', function() {
+      mode = 'decrypt';
+      decryptBtn.className = 'flex items-center gap-2 px-6 py-3 rounded-lg font-semibold transition-all bg-purple-600 text-white shadow-lg';
+      encryptBtn.className = 'flex items-center gap-2 px-6 py-3 rounded-lg font-semibold transition-all bg-white/20 text-white hover:bg-white/30';
+      inputLabel.textContent = 'Cipher Text';
+      outputLabel.textContent = 'Decrypted Text';
+      processBtn.textContent = 'Decrypt Message';
+      inputText.placeholder = 'Enter text to decrypt...';
+    });
+
+    railsSlider.addEventListener('input', function(e) {
+      rails = parseInt(e.target.value);
+      railsValue.textContent = rails;
+    });
+
+    processBtn.addEventListener('click', function() {
+      var text = inputText.value.trim();
+      if (!text) {
+        resultContainer.classList.add('hidden');
+        return;
+      }
+
+      var result;
+      if (mode === 'encrypt') {
+        result = encryptRailFence(text, rails);
+      } else {
+        result = decryptRailFence(text, rails);
+      }
+
+      resultText.textContent = result;
+      resultContainer.classList.remove('hidden');
+    });
+
+    copyBtn.addEventListener('click', function() {
+      navigator.clipboard.writeText(resultText.textContent);
+      copyBtn.textContent = 'Copied!';
+      setTimeout(function() {
+        copyBtn.textContent = 'Copy to clipboard';
+      }, 2000);
+    });
+  </script>
+</body>
+</html>
